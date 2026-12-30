@@ -920,15 +920,6 @@ namespace MWGui
         }
         else
         {
-            for (const ESM::ENAMstruct& effectInfo : mEffects)
-            {
-                if (effectInfo.mEffectID == mSelectedKnownEffectId)
-                {
-                    MWBase::Environment::get().getWindowManager()->messageBox("#{sOnetypeEffectMessage}");
-                    return;
-                }
-            }
-
             mAddEffectDialog.newEffect(effect);
         }
     }
