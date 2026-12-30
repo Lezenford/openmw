@@ -7,20 +7,25 @@ on:
       platform:
         description: What to build
         type: choice
-        default: all
+        default: linux
+        # Windows and macOS runners are paid, so they are used only when asked for by name.
+        # windows-free is a spare: the same package on a GitHub runner, 30-50 minutes instead of 14
         options:
-        - all
-        - windows
         - linux
+        - windows
+        - windows-free
+        - macos
         - macos-arm64
         - macos-x86_64
 
 jobs:
   Windows:
-    if: ${{ contains(fromJSON('["all", "windows"]'), inputs.platform) }}
+    if: ${{ contains(fromJSON('["windows", "windows-free"]'), inputs.platform) }}
     uses: ./.github/workflows/windows.yml
     with:
       image: "2022"
+      # Billed per minute by buildpulse.io, its 8 cores speed up the LTO link of openmw.exe
+      runner: ${{ inputs.platform == 'windows' && 'bp-windows-latest-x64-8x' || '' }}
       build-type: Release
       package: true
 
@@ -44,14 +49,14 @@ jobs:
   # Free arm64 runners often never start and Intel ones take 1.5 hours, so both images are built
   # on an Apple Silicon runner billed per minute by namespace.so
   MacOSArm64:
-    if: ${{ contains(fromJSON('["all", "macos-arm64"]'), inputs.platform) }}
+    if: ${{ contains(fromJSON('["macos", "macos-arm64"]'), inputs.platform) }}
     uses: ./.github/workflows/macos.yml
     with:
       image: namespace-profile-mac-arm
       build-type: Release
 
   MacOSIntel:
-    if: ${{ contains(fromJSON('["all", "macos-x86_64"]'), inputs.platform) }}
+    if: ${{ contains(fromJSON('["macos", "macos-x86_64"]'), inputs.platform) }}
     uses: ./.github/workflows/macos.yml
     with:
       image: namespace-profile-mac-arm
@@ -60,7 +65,7 @@ jobs:
 
   # Same recipe as Almalinux_Generic in .gitlab-ci.yml
   Linux:
-    if: ${{ contains(fromJSON('["all", "linux"]'), inputs.platform) }}
+    if: ${{ inputs.platform == 'linux' }}
     runs-on: ubuntu-latest
     container: almalinux:9
     env:
