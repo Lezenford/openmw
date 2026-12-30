@@ -7,9 +7,9 @@ source ./CI/macos/deps_versions.sh
 brew tap --repair
 brew update --quiet
 
-brew install curl
-# Some runner images ship sevenzip, which conflicts with p7zip
-command -v 7z >/dev/null 2>&1 || brew install p7zip
+# sevenzip conflicts with p7zip and refuses to extract symlinks to symlinks, which openmw-deps contains
+brew unlink sevenzip 2>/dev/null || true
+brew install curl p7zip
 
 if [[ "${MACOS_AMD64}" ]]; then
     VCPKG_FILE="vcpkg-x64-osx-dynamic"
