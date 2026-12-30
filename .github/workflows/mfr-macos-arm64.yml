@@ -1,0 +1,19 @@
+name: MFR macOS arm64 (paid runner)
+
+# Free arm64 runners often never start, so this build uses a runner billed per minute by namespace.so.
+# Manual only: a push must not spend money.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mfr-macos-arm64
+
+jobs:
+  MacOS:
+    uses: ./.github/workflows/macos.yml
+    with:
+      image: nscloud-macos-tahoe-arm64-6x14
+      build-type: Release

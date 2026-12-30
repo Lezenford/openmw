@@ -33,6 +33,8 @@
 
 Пакеты собирает GitHub Actions, `.github/workflows/mfr.yml`: пуш в `mfr`; повторить прогон — Re-run в нем же.
 Правки только в `*.md` сборку не запускают. Результат — артефакты прогона: файлы для Windows, архив для Linux, два образа dmg.
+Если бесплатная машина arm64 не стартовала, dmg для arm64 собирает `mfr-macos-arm64.yml` на платной машине Namespace:
+только вручную, Run workflow на ветке `mfr`; кнопка видна, пока `mfr` — основная ветка форка на GitHub.
 Сценарий опирается на `windows.yml` и `macos.yml` из OpenMW, а задание Linux повторяет `Almalinux_Generic` из
 `.gitlab-ci.yml`; при обновлении OpenMW его сверяют заново.
 
