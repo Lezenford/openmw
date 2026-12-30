@@ -150,6 +150,18 @@ Game Settings
    switching to the magic stance. The player keeps the current stance and can hold a weapon while casting.
    Quick keys select spells and magic items without changing the stance.
    This is similar to the swift casting option of the Morrowind Code Patch, but it only affects the player.
+   See also 'NPCs swift casting'.
+
+.. omw-setting::
+   :title: NPCs swift casting
+   :type: boolean
+   :range: true, false
+   :default: false
+   :location: :bdg-success:`Launcher > Settings > Gameplay`
+
+   If this setting is true, NPCs that hold a weapon cast spells and use magic items in combat without putting it away.
+   They no longer lose time on changing the stance, which makes them more dangerous.
+   Unarmed NPCs and creatures still use the magic stance.
 
 .. omw-setting::
    :title: show effect duration

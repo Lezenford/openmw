@@ -2,6 +2,7 @@
 
 #include <components/esm3/loadench.hpp>
 #include <components/esm3/loadmgef.hpp>
+#include <components/settings/values.hpp>
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
@@ -20,6 +21,23 @@
 #include "spellutil.hpp"
 #include "weaponpriority.hpp"
 #include "weapontype.hpp"
+
+namespace
+{
+    MWMechanics::DrawState getCastingDrawState(const MWWorld::Ptr& actor)
+    {
+        if (!Settings::game().mNPCsSwiftCasting || !actor.getClass().isNpc())
+            return MWMechanics::DrawState::Spell;
+
+        // Without a weapon there is nothing to put away, so the magic stance costs nothing
+        const MWWorld::InventoryStore& inv = actor.getClass().getInventoryStore(actor);
+        const MWWorld::ConstContainerStoreIterator item = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+        if (item == inv.end() || item->getType() != ESM::Weapon::sRecordId)
+            return MWMechanics::DrawState::Spell;
+
+        return MWMechanics::DrawState::Weapon;
+    }
+}
 
 namespace MWMechanics
 {
@@ -50,7 +68,7 @@ namespace MWMechanics
     void ActionSpell::prepare(const MWWorld::Ptr& actor)
     {
         actor.getClass().getCreatureStats(actor).getSpells().setSelectedSpell(mSpellId);
-        actor.getClass().getCreatureStats(actor).setDrawState(DrawState::Spell);
+        actor.getClass().getCreatureStats(actor).setDrawState(getCastingDrawState(actor));
         MWWorld::ContainerStore& inv = actor.getClass().getContainerStore(actor);
         inv.setSelectedEnchantItem(inv.end());
 
@@ -71,7 +89,7 @@ namespace MWMechanics
     {
         actor.getClass().getCreatureStats(actor).getSpells().setSelectedSpell(ESM::RefId());
         actor.getClass().getContainerStore(actor).setSelectedEnchantItem(mItem);
-        actor.getClass().getCreatureStats(actor).setDrawState(DrawState::Spell);
+        actor.getClass().getCreatureStats(actor).setDrawState(getCastingDrawState(actor));
     }
 
     float ActionEnchantedItem::getCombatRange(bool& isRanged) const

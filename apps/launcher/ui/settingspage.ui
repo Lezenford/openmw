@@ -113,6 +113,16 @@
            </property>
           </widget>
          </item>
+         <item row="14" column="0">
+          <widget class="QCheckBox" name="npcsSwiftCastingCheckBox">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;NPCs cast spells in combat without putting away the weapon they hold. Makes them more dangerous.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text">
+            <string>NPCs Swift Casting</string>
+           </property>
+          </widget>
+         </item>
          <item row="9" column="0">
           <widget class="QCheckBox" name="followersAttackOnSightCheckBox">
            <property name="toolTip">

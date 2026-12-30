@@ -1750,9 +1750,13 @@ namespace MWMechanics
             }
         }
 
-        // There was nothing to cast
-        if (startSwiftCast && mUpperBodyState != UpperBodyState::Casting)
-            endSwiftCast();
+        if (startSwiftCast)
+        {
+            if (mUpperBodyState == UpperBodyState::Casting)
+                stats.setRecentSwiftCastTimer(10.f);
+            else // There was nothing to cast
+                endSwiftCast();
+        }
 
         // Random attack and pick/probe animations never have wind up and are played to their end.
         // Other animations must be released when the attack state is unset.
@@ -2015,6 +2019,9 @@ namespace MWMechanics
         float speed = 0.f;
 
         updateMagicEffects();
+
+        if (cls.isActor())
+            cls.getCreatureStats(mPtr).updateRecentSwiftCastTimer(duration);
 
         bool isPlayer = mPtr == MWMechanics::getPlayer();
         bool isFirstPersonPlayer = isPlayer && MWBase::Environment::get().getWorld()->isFirstPerson();
@@ -3044,6 +3051,8 @@ namespace MWMechanics
         mCastingScriptedSpell = scriptedSpell;
         ActionSpell action = ActionSpell(spellId);
         action.prepare(mPtr);
+        // Scripts expect the magic stance
+        mPtr.getClass().getCreatureStats(mPtr).setDrawState(DrawState::Spell);
     }
 
     void CharacterController::setAIAttackType(std::string_view attackType)
