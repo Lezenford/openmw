@@ -7,7 +7,9 @@ source ./CI/macos/deps_versions.sh
 brew tap --repair
 brew update --quiet
 
-brew install curl p7zip
+brew install curl
+# Some runner images ship sevenzip, which conflicts with p7zip
+command -v 7z >/dev/null 2>&1 || brew install p7zip
 
 if [[ "${MACOS_AMD64}" ]]; then
     VCPKG_FILE="vcpkg-x64-osx-dynamic"
@@ -15,8 +17,8 @@ else
     VCPKG_FILE="vcpkg-arm64-osx-dynamic"
 fi
 
-pip install aqtinstall
-aqt install-qt -O /tmp/Qt mac desktop $QT_VER && rm aqtinstall.log
+PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install aqtinstall
+python3 -m aqt install-qt -O /tmp/Qt mac desktop $QT_VER && rm aqtinstall.log
 
 curl "https://gitlab.com/OpenMW/openmw-deps/-/raw/main/macos/${VCPKG_FILE}-${VCPKG_TAG}-manifest.txt" -o $DEPS_DIR/openmw-manifest.txt
 
