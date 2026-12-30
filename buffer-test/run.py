@@ -33,6 +33,21 @@ def read(path):
     return path.read_text(encoding='utf-8', errors='replace') if path.exists() else ''
 
 
+def without_popups(cfg, home):
+    """Zerkish Hotkeys Improved opens a window in a new game and blocks the camera, so the copy goes without it"""
+    folders = [Path(m) for m in re.findall(r'(?m)^data\s*=\s*"?([^"\r\n]+)', cfg)]
+    for name in re.findall(r'(?mi)^content\s*=\s*([^\r\n]+\.omwscripts)\s*$', cfg):
+        for folder in folders:
+            lines = read(folder / name).splitlines()
+            kept = [line for line in lines if 'zerkishhotkeysimproved' not in line.lower()]
+            if len(kept) == len(lines):
+                continue
+            (home / 'mod').mkdir(exist_ok=True)
+            (home / 'mod' / f'test-{name}').write_text('\n'.join(kept) + '\n', encoding='utf-8')
+            cfg = cfg.replace(f'content={name}', f'content=test-{name}')
+    return cfg + (f'\ndata="{(home / "mod").as_posix()}"\n' if (home / 'mod').exists() else '')
+
+
 def run(args, name, mode, limit):
     home = args.out / name
     shutil.rmtree(home, ignore_errors=True)
@@ -49,6 +64,7 @@ def run(args, name, mode, limit):
     cfg = re.sub(r'(?m)^(user-data|config|replace)\s*=.*$', '', cfg)
     if args.data:
         cfg = re.sub(r'(?m)^data\s*=.*$', '', cfg) + f'\ndata="{args.data.as_posix()}"\n'
+    cfg = without_popups(cfg, home)
     cfg += f'\nuser-data="{data.as_posix()}"\ndata="{(HERE / "turnmod").as_posix()}"\ncontent=turn.omwscripts\n'
     (config / 'openmw.cfg').write_bytes(cfg.encode('utf-8', 'surrogateescape'))
     video = {'vsync mode': 0, 'framerate limit': 0}
