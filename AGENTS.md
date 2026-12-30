@@ -40,10 +40,30 @@
 Сценарий опирается на `windows.yml` и `macos.yml` из OpenMW, а задание Linux повторяет `Almalinux_Generic` из
 `.gitlab-ci.yml`; при обновлении OpenMW его сверяют заново.
 
-Готовые зависимости (OSG, MyGUI, Bullet и другие) собирает форк
-[openmw-deps-build](https://github.com/Lezenford/openmw-deps-build/tree/mfr), OSG в них — из ветки `mfr` форка
-[osg](https://github.com/Lezenford/osg/tree/mfr). Версия — `VCPKG_TAG` в трех файлах `CI/**/deps_versions*.sh`, это тег
-релиза в форке зависимостей.
+### Три репозитория
+
+Движок собирается из трех форков, в каждом рабочая ветка `mfr`:
+
+1. [osg](https://github.com/Lezenford/osg/tree/mfr) — исходники OSG с нашими правками. Сам ничего не собирает.
+2. [openmw-deps-build](https://github.com/Lezenford/openmw-deps-build/tree/mfr) — готовые библиотеки (OSG, MyGUI, Bullet
+   и другие) для всех ОС, архивы лежат в его релизах.
+3. Этот репозиторий — движок, библиотеки скачивает из релиза форка зависимостей.
+
+Правка только в движке: достаточно запустить `mfr.yml`. Правка в OSG идет по цепочке:
+
+1. Коммит в `mfr` форка `osg`.
+2. В `openmw-deps-build` поставить его полный номер в `REF` в `ports/openmw-osg/portfile.cmake`, запушить и запустить
+   Build с `platform: all` и новым тегом в `release`: `<тег OpenMW>-mfr<N>`, например `2026-11-05-mfr2`. Существующий тег
+   не подойдет. Пока прогон идет, в `mfr` этого форка не пушить: релиз создается на его последнем коммите.
+3. Здесь вписать тег в `VCPKG_TAG` в `CI/deps_versions.msvc.sh`, `CI/linux/deps_versions.sh` и `CI/macos/deps_versions.sh`.
+   До выхода релиза не менять: без него не соберется ни одна платформа.
+4. Запустить `mfr.yml` отдельно для `windows`, `macos` и `linux` на одном и том же коммите.
+
+Правка, которая чинит отрисовку на уровне OSG, делается в `osg`, а не перехватом вызовов OpenGL в движке.
+Форки `osg` и `openmw-deps-build` временные: когда нужные правки войдут в зависимости OpenMW, вернуть их адрес и тег.
+При обновлении OpenMW ветки `mfr` обоих форков переносятся на версии, которые берет новый выпуск.
+
+### Пакеты в игре
 
 В игру движок попадает через репозиторий сборки: каталоги `OpenMW`, `OpenMW_linux_x64`, `OpenMW_macos_arm`,
 `OpenMW_macos_x64`. Файл `openmw.cfg` и папка `OpenMW_Config` там свои, пакетом их не перезаписываем.
