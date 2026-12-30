@@ -15,5 +15,5 @@ jobs:
   MacOS:
     uses: ./.github/workflows/macos.yml
     with:
-      image: namespace-profile-lezenford-openmw-mac-arm
+      image: namespace-profile-mac-arm
       build-type: Release
