@@ -197,6 +197,10 @@ namespace MWMechanics
 
         bool mCastingScriptedSpell{ false };
 
+        // Casting from a non-magic stance: mCurrentWeapon is the spellcasting group until the cast ends
+        bool mSwiftCasting{ false };
+        std::string mSwiftCastPreviousWeapon;
+
         bool mIsMovingBackward{ false };
         osg::Vec2f mSmoothedSpeed;
 
@@ -217,6 +221,8 @@ namespace MWMechanics
         void refreshIdleAnims(CharacterState idle, bool force = false);
 
         bool updateWeaponState();
+        void beginSwiftCast();
+        void endSwiftCast();
         void updateIdleStormState(bool inwater) const;
 
         std::string chooseRandomAttackAnimation() const;

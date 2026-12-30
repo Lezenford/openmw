@@ -140,6 +140,18 @@ Game Settings
    Otherwise, there will be no casting animations, just as in original engine
 
 .. omw-setting::
+   :title: swift casting
+   :type: boolean
+   :range: true, false
+   :default: false
+   :location: :bdg-success:`Launcher > Settings > Gameplay`
+
+   If this setting is true, the ready magic key immediately casts the selected spell or magic item instead of
+   switching to the magic stance. The player keeps the current stance and can hold a weapon while casting.
+   Quick keys select spells and magic items without changing the stance.
+   This is similar to the swift casting option of the Morrowind Code Patch, but it only affects the player.
+
+.. omw-setting::
    :title: show effect duration
    :type: boolean
    :range: true, false

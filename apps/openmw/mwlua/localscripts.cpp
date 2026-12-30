@@ -148,6 +148,10 @@ namespace MWLua
 
         aiPackage["isRepeat"] = sol::readonly_property([](const AiPackage& p) { return p.getRepeat(); });
 
+        selfAPI["_startSwiftCast"] = [](SelfObject& self) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            ptr.getClass().getCreatureStats(ptr).setSwiftCastRequested(true);
+        };
         selfAPI["_isFleeing"] = [](SelfObject& self) -> bool {
             const MWWorld::Ptr& ptr = self.ptr();
             MWMechanics::AiSequence& ai = ptr.getClass().getCreatureStats(ptr).getAiSequence();

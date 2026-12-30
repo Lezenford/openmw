@@ -153,7 +153,11 @@ input.registerTriggerHandler('ToggleSpell', async:callback(function()
         Actor.setStance(self, Actor.STANCE.Nothing)
     elseif Player.getControlSwitch(self, Player.CONTROL_SWITCH.Magic) then
         if checkNotWerewolf() then
-            Actor.setStance(self, Actor.STANCE.Spell)
+            if input._isSwiftCastingEnabled() then
+                self:_startSwiftCast()
+            else
+                Actor.setStance(self, Actor.STANCE.Spell)
+            end
         end
     end
 end))
