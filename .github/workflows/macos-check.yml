@@ -12,7 +12,7 @@ jobs:
       matrix:
         image:
         - macos-26
-        - macos-26-intel
+        - macos-15
     uses: ./.github/workflows/macos.yml
     with:
       image: ${{ matrix.image }}
