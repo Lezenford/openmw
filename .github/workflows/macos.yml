@@ -34,7 +34,8 @@ jobs:
       uses: hendrikmuhs/ccache-action@v1.2.22
       with:
         key: ${{ inputs.image }}-${{ inputs.build-type }}
-        install: binary
+        # The binary goes to /usr/local/bin, which is read-only on Namespace runners
+        install: ${{ startsWith(inputs.image, 'namespace-') && 'detect' || 'binary' }}
         max-size: 1000M
 
     - name: Configure
