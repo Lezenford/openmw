@@ -1,0 +1,94 @@
+name: MFR packages
+
+on:
+  push:
+    branches:
+    - mfr
+  workflow_dispatch:
+
+jobs:
+  Windows:
+    uses: ./.github/workflows/windows.yml
+    with:
+      image: "2022"
+      build-type: Release
+      package: true
+
+  # The game ships unpacked files, not the installer
+  WindowsFiles:
+    needs: Windows
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v6
+      with:
+        name: openmw-windows-2022-${{ github.sha }}
+        path: installer
+    - run: |
+        7z x -ofiles installer/*.exe
+        rm -rf 'files/$PLUGINSDIR' files/Uninstall.exe*
+    - uses: actions/upload-artifact@v6
+      with:
+        name: openmw-windows-files-${{ github.sha }}
+        path: files
+
+  MacOS:
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+        - macos-26
+        - macos-26-intel
+    uses: ./.github/workflows/macos.yml
+    with:
+      image: ${{ matrix.image }}
+      build-type: Release
+
+  # Same recipe as Almalinux_Generic in .gitlab-ci.yml
+  Linux:
+    runs-on: ubuntu-latest
+    container: almalinux:9
+    env:
+      OPENMW_CXX_FLAGS: "-Werror -Werror=implicit-fallthrough"
+      CC: gcc
+      CXX: g++
+      OPENMW_LOCAL_INSTALL: 1
+      CI_OPENMW_USE_VCPKG: true
+      CUSTOM_CPACK_LABEL: mfr
+      CCACHE_MAXSIZE: 1G
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Install build dependencies
+      run: |
+        dnf install -y epel-release
+        dnf install -y git binutils gcc-toolset-13 ccache cmake unzip pkg-config p7zip p7zip-plugins python3-pip mesa-libGL-devel libxkbcommon-devel mesa-libEGL-devel fontconfig
+
+    - uses: actions/checkout@v6
+    - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+    - uses: actions/cache@v5
+      with:
+        path: ccache
+        key: ccache-linux-${{ github.sha }}
+        restore-keys: ccache-linux-
+
+    - name: Build
+      run: |
+        source /opt/rh/gcc-toolset-13/enable
+        export CCACHE_BASEDIR="$PWD" CCACHE_DIR="$PWD/ccache"
+        ./CI/linux/before_install_for_vcpkg.sh
+        CI/before_script.linux.sh -C
+        cmake --build build -- -j "$(nproc)"
+
+    - name: Package
+      working-directory: build
+      run: |
+        source /opt/rh/gcc-toolset-13/enable
+        printf 'Ref %s\nCommit %s\n' "$GITHUB_REF" "$GITHUB_SHA" > CI-ID.txt
+        cpack -G TXZ -D CPACK_STRIP_FILES=ON -D CPACK_THREADS=0 -D CPACK_INCLUDE_TOPLEVEL_DIRECTORY=0
+
+    - uses: actions/upload-artifact@v6
+      with:
+        name: openmw-linux-${{ github.sha }}
+        path: build/OpenMW*.tar.xz

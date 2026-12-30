@@ -50,7 +50,7 @@ jobs:
           ${{ github.workspace }}/build/OpenMW-*.dmg
 
     - name: Create prerelease
-      if: ${{ inputs.build-type == 'Release' }}
+      if: ${{ inputs.build-type == 'Release' && startsWith(github.ref, 'refs/tags/') }}
       uses: softprops/action-gh-release@v2
       with:
         files: ${{ github.workspace }}/build/OpenMW-*.dmg

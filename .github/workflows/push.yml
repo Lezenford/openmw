@@ -1,8 +1,10 @@
 name: Build and test
 
 on:
-- push
-- pull_request
+  push:
+    branches-ignore:
+    - mfr
+  pull_request:
 
 env:
   BUILD_TYPE: RelWithDebInfo
