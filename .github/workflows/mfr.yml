@@ -4,7 +4,8 @@ on:
   push:
     branches:
     - mfr
-  workflow_dispatch:
+    paths-ignore:
+    - '**.md'
 
 jobs:
   Windows:
