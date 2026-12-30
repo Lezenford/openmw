@@ -10,6 +10,10 @@ on:
         description: MacOS Runner image
         required: true
         type: string
+      x86_64:
+        description: Build for Intel on an Apple Silicon image
+        default: false
+        type: boolean
 
 jobs:
   MacOS:
@@ -20,12 +24,12 @@ jobs:
     - run: echo "CMAKE_BUILD_TYPE=${{ inputs.build-type }}" >> $GITHUB_ENV
 
     - run: echo "MACOS_AMD64=true" >> $GITHUB_ENV
-      if: ${{ inputs.image == 'macos-26-intel' }}
+      if: ${{ inputs.image == 'macos-26-intel' || inputs.x86_64 }}
 
     - run: echo "DMG_IDENTIFIER=x86_64" >> $GITHUB_ENV
-      if: ${{ inputs.image == 'macos-26-intel' }}
+      if: ${{ inputs.image == 'macos-26-intel' || inputs.x86_64 }}
     - run: echo "DMG_IDENTIFIER=arm64" >> $GITHUB_ENV
-      if: ${{ inputs.image != 'macos-26-intel' }}
+      if: ${{ inputs.image != 'macos-26-intel' && !inputs.x86_64 }}
 
     - name: Install Building Dependencies
       run: CI/before_install.macos.sh
@@ -33,7 +37,7 @@ jobs:
     - name: Prime ccache
       uses: hendrikmuhs/ccache-action@v1.2.22
       with:
-        key: ${{ inputs.image }}-${{ inputs.build-type }}
+        key: ${{ inputs.image }}${{ inputs.x86_64 && '-x86_64' || '' }}-${{ inputs.build-type }}
         # The binary goes to /usr/local/bin, which is read-only on Namespace runners
         install: ${{ startsWith(inputs.image, 'namespace-') && 'detect' || 'binary' }}
         max-size: 1000M

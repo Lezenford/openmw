@@ -1,14 +1,23 @@
 name: MFR packages
 
+# Manual only: a push must not spend money
 on:
-  push:
-    branches:
-    - mfr
-    paths-ignore:
-    - '**.md'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: What to build
+        type: choice
+        default: all
+        options:
+        - all
+        - windows
+        - linux
+        - macos-arm64
+        - macos-x86_64
 
 jobs:
   Windows:
+    if: ${{ contains(fromJSON('["all", "windows"]'), inputs.platform) }}
     uses: ./.github/workflows/windows.yml
     with:
       image: "2022"
@@ -32,20 +41,26 @@ jobs:
         name: openmw-windows-files-${{ github.sha }}
         path: files
 
-  MacOS:
-    strategy:
-      fail-fast: false
-      matrix:
-        image:
-        - macos-26
-        - macos-26-intel
+  # Free arm64 runners often never start and Intel ones take 1.5 hours, so both images are built
+  # on an Apple Silicon runner billed per minute by namespace.so
+  MacOSArm64:
+    if: ${{ contains(fromJSON('["all", "macos-arm64"]'), inputs.platform) }}
     uses: ./.github/workflows/macos.yml
     with:
-      image: ${{ matrix.image }}
+      image: namespace-profile-mac-arm
+      build-type: Release
+
+  MacOSIntel:
+    if: ${{ contains(fromJSON('["all", "macos-x86_64"]'), inputs.platform) }}
+    uses: ./.github/workflows/macos.yml
+    with:
+      image: namespace-profile-mac-arm
+      x86_64: true
       build-type: Release
 
   # Same recipe as Almalinux_Generic in .gitlab-ci.yml
   Linux:
+    if: ${{ contains(fromJSON('["all", "linux"]'), inputs.platform) }}
     runs-on: ubuntu-latest
     container: almalinux:9
     env:
