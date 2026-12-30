@@ -208,7 +208,9 @@ void Launcher::MainDialog::setVersionLabel()
         versionLabel->setText(
             tr("OpenMW %1 release").arg(QString::fromUtf8(Version::getVersion().data(), Version::getVersion().size())));
     else
-        versionLabel->setText(tr("OpenMW development (%1)").arg(revision.left(10)));
+        versionLabel->setText(QStringLiteral("OpenMW %1 (%2)")
+                                  .arg(QString::fromUtf8(Version::getVersion().data(), Version::getVersion().size()),
+                                      revision.left(10)));
 
     // Add the compile date and time
     auto compileDate = QLocale(QLocale::C).toDate(QString(__DATE__).simplified(), QLatin1String("MMM d yyyy"));
