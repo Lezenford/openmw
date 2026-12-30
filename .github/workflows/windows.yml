@@ -51,7 +51,7 @@ jobs:
       working-directory: ${{ github.workspace }}/deps
       run: |
         $MANIFEST = "vcpkg-x64-windows-${{ inputs.msvc }}-${{ env.VCPKG_TAG }}-manifest.txt"
-        curl --fail --retry 3 -L -o "$MANIFEST" "https://gitlab.com/OpenMW/openmw-deps/-/raw/main/windows/$MANIFEST"
+        curl --fail --retry 3 -L -o "$MANIFEST" "https://github.com/Lezenford/openmw-deps-build/releases/download/${{ env.VCPKG_TAG }}/$MANIFEST"
         $lines = Get-Content "$MANIFEST"
         $URL = $lines[0]
         $split = -split $lines[1]

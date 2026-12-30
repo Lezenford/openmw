@@ -20,7 +20,7 @@ fi
 PIP_BREAK_SYSTEM_PACKAGES=1 python3 -m pip install aqtinstall
 python3 -m aqt install-qt -O /tmp/Qt mac desktop $QT_VER && rm aqtinstall.log
 
-curl "https://gitlab.com/OpenMW/openmw-deps/-/raw/main/macos/${VCPKG_FILE}-${VCPKG_TAG}-manifest.txt" -o $DEPS_DIR/openmw-manifest.txt
+curl -fSL "https://github.com/Lezenford/openmw-deps-build/releases/download/${VCPKG_TAG}/${VCPKG_FILE}-${VCPKG_TAG}-manifest.txt" -o $DEPS_DIR/openmw-manifest.txt
 
 { read -r URL && read -r HASH FILE; } < $DEPS_DIR/openmw-manifest.txt
 

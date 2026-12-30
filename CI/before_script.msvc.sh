@@ -577,7 +577,7 @@ if [ -z $SKIP_DOWNLOAD ]; then
 	echo "Downloading dependency packages."
 	echo
 
-	DEPS_BASE_URL="https://gitlab.com/OpenMW/openmw-deps/-/raw/main/windows"
+	DEPS_BASE_URL="https://github.com/Lezenford/openmw-deps-build/releases/download/${VCPKG_TAG:?}"
 
 	download "${VCPKG_MANIFEST:?}" \
 		"${DEPS_BASE_URL}/${VCPKG_MANIFEST:?}" \

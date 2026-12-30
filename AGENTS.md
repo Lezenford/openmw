@@ -38,6 +38,11 @@
 Сценарий опирается на `windows.yml` и `macos.yml` из OpenMW, а задание Linux повторяет `Almalinux_Generic` из
 `.gitlab-ci.yml`; при обновлении OpenMW его сверяют заново.
 
+Готовые зависимости (OSG, MyGUI, Bullet и другие) собирает форк
+[openmw-deps-build](https://github.com/Lezenford/openmw-deps-build/tree/mfr), OSG в них — из ветки `mfr` форка
+[osg](https://github.com/Lezenford/osg/tree/mfr). Версия — `VCPKG_TAG` в трех файлах `CI/**/deps_versions*.sh`, это тег
+релиза в форке зависимостей.
+
 В игру движок попадает через репозиторий сборки: каталоги `OpenMW`, `OpenMW_linux_x64`, `OpenMW_macos_arm`,
 `OpenMW_macos_x64`. Файл `openmw.cfg` и папка `OpenMW_Config` там свои, пакетом их не перезаписываем.
 

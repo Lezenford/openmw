@@ -16,7 +16,7 @@ VCPKG_TRIPLET='x64-linux-dynamic'
 VCPKG_PATH=vcpkg-${VCPKG_TRIPLET}-${VCPKG_TAG}
 MANIFEST=$VCPKG_PATH-manifest.txt
 if [[ ! -f $MANIFEST ]]; then
-    curl "https://gitlab.com/OpenMW/openmw-deps/-/raw/main/linux/${MANIFEST}?ref_type=heads" -o ${MANIFEST}
+    curl -fSL "https://github.com/Lezenford/openmw-deps-build/releases/download/${VCPKG_TAG}/${MANIFEST}" -o ${MANIFEST}
 fi
 
 { read -r URL && read -r HASH FILE; } < $MANIFEST
