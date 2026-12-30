@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
     - mfr
+    - ci/**
   pull_request:
 
 env:
