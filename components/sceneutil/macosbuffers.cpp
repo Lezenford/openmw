@@ -5,6 +5,7 @@
 #include <osg/State>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstring>
 #include <unordered_map>
 #include <utility>
@@ -16,23 +17,23 @@ namespace SceneUtil
     {
         struct Buffer
         {
-            GLsizeiptr mSize = 0;
+            std::ptrdiff_t mSize = 0;
             // The storage is filled up to this offset
-            GLsizeiptr mWritten = 0;
+            std::ptrdiff_t mWritten = 0;
             GLenum mUsage = 0;
             // Contents of the storage, empty until they are needed: most of the buffers are never rewritten
             std::vector<char> mCopy;
         };
 
         // It is cheaper to rewrite a part of a large buffer than to upload the whole of it
-        GLsizeiptr sMaxCopySize = 1 << 20;
+        std::ptrdiff_t sMaxCopySize = 1 << 20;
 
         // The engine has the only context, and all OpenGL calls are made by the thread which owns it
         std::unordered_map<GLuint, Buffer> sBuffers;
         // OSG updates arrays of the same buffer one after another in the order of offsets, only the first of them
         // needs a new storage
         GLuint sLastBuffer = 0;
-        GLintptr sLastOffset = 0;
+        std::ptrdiff_t sLastOffset = 0;
 
         // Tracked instead of asking the driver: glGet* stalls drivers which run in their own thread
         GLuint sArrayBuffer = 0;
@@ -62,7 +63,7 @@ namespace SceneUtil
             sBindBuffer(target, name);
         }
 
-        void GL_APIENTRY bufferData(GLenum target, GLsizeiptr size, const GLvoid* data, GLenum usage)
+        void GL_APIENTRY bufferData(GLenum target, std::ptrdiff_t size, const GLvoid* data, GLenum usage)
         {
             sBufferData(target, size, data, usage);
 
@@ -70,7 +71,7 @@ namespace SceneUtil
             if (name == 0)
                 return;
             Buffer& buffer = sBuffers[name];
-            buffer = Buffer{ .mSize = size, .mWritten = data != nullptr ? size : 0, .mUsage = usage };
+            buffer = Buffer{ .mSize = size, .mWritten = data != nullptr ? size : 0, .mUsage = usage, .mCopy = {} };
             if (usage != GL_STATIC_DRAW_ARB && size > 0 && size <= sMaxCopySize)
             {
                 buffer.mCopy.resize(size);
@@ -81,7 +82,7 @@ namespace SceneUtil
             sLastOffset = -1;
         }
 
-        void GL_APIENTRY bufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const GLvoid* data)
+        void GL_APIENTRY bufferSubData(GLenum target, std::ptrdiff_t offset, std::ptrdiff_t size, const GLvoid* data)
         {
             const GLuint name = getBoundBuffer(target);
             const auto found = sBuffers.find(name);
