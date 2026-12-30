@@ -663,8 +663,14 @@ namespace MWMechanics
         {
             if (mAttackCooldown <= 0)
             {
-                mAttack = true; // attack starts just now
-                actor.getClass().getCreatureStats(actor).setAttackingOrSpell(true);
+                CreatureStats& stats = actor.getClass().getCreatureStats(actor);
+                if (mCurrentAction->isMagic() && stats.getDrawState() == DrawState::Weapon)
+                    stats.setSwiftCastRequested(true);
+                else
+                {
+                    mAttack = true; // attack starts just now
+                    stats.setAttackingOrSpell(true);
+                }
 
                 if (!distantCombat)
                     characterController.setAIAttackType(chooseBestAttack(weapon));

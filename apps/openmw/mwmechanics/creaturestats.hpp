@@ -91,6 +91,8 @@ namespace MWMechanics
         std::string mAttackType;
         int mLevel = 0;
         bool mAttackingOrSpell = false;
+        bool mSwiftCastRequested = false;
+        float mRecentSwiftCastTimer = 0.f;
 
     private:
         // The index of the death animation that was played, or -1 if none played
@@ -130,6 +132,9 @@ namespace MWMechanics
         const MagicEffects& getMagicEffects() const;
 
         bool getAttackingOrSpell() const { return mAttackingOrSpell; }
+        bool isSwiftCastRequested() const { return mSwiftCastRequested; }
+        /// The stance doesn't show that this actor casts spells, so AI has to remember it for a while
+        bool hasRecentSwiftCast() const { return mRecentSwiftCastTimer > 0.f; }
         std::string_view getAttackType() const { return mAttackType; }
 
         int getLevel() const;
@@ -153,6 +158,12 @@ namespace MWMechanics
         void setDynamic(int index, const DynamicStat<float>& value);
 
         void setAttackingOrSpell(bool attackingOrSpell) { mAttackingOrSpell = attackingOrSpell; }
+
+        /// Ask to cast the selected spell without switching to the magic stance
+        void setSwiftCastRequested(bool requested) { mSwiftCastRequested = requested; }
+
+        void setRecentSwiftCastTimer(float seconds) { mRecentSwiftCastTimer = seconds; }
+        void updateRecentSwiftCastTimer(float duration) { mRecentSwiftCastTimer -= duration; }
 
         void setAttackType(std::string_view attackType) { mAttackType = attackType; }
 

@@ -282,7 +282,7 @@ namespace MWMechanics
                 return 0.f;
 
             // Enemy doesn't cast spells
-            if (stats.getDrawState() != MWMechanics::DrawState::Spell)
+            if (stats.getDrawState() != MWMechanics::DrawState::Spell && !stats.hasRecentSwiftCast())
                 return 0.f;
         }
         else if (effect.mEffectID == ESM::MagicEffect::Silence)
@@ -297,7 +297,7 @@ namespace MWMechanics
                 return 0.f;
 
             // Enemy doesn't cast spells
-            if (stats.getDrawState() != MWMechanics::DrawState::Spell)
+            if (stats.getDrawState() != MWMechanics::DrawState::Spell && !stats.hasRecentSwiftCast())
                 return 0.f;
         }
         else if (effect.mEffectID == ESM::MagicEffect::RestoreAttribute)

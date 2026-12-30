@@ -49,6 +49,8 @@ namespace Settings
         SettingValue<bool> mOnlyAppropriateAmmunitionBypassesResistance{ mIndex, "Game",
             "only appropriate ammunition bypasses resistance" };
         SettingValue<bool> mUseMagicItemAnimations{ mIndex, "Game", "use magic item animations" };
+        SettingValue<bool> mSwiftCasting{ mIndex, "Game", "swift casting" };
+        SettingValue<bool> mNPCsSwiftCasting{ mIndex, "Game", "NPCs swift casting" };
         SettingValue<bool> mNormaliseRaceSpeed{ mIndex, "Game", "normalise race speed" };
         SettingValue<float> mProjectilesEnchantMultiplier{ mIndex, "Game", "projectiles enchant multiplier",
             makeClampSanitizerFloat(0, 1) };

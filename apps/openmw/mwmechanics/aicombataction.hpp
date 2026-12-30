@@ -18,6 +18,7 @@ namespace MWMechanics
         virtual const ESM::Weapon* getWeapon() const { return nullptr; }
         virtual ESM::RefId getSpell() const { return {}; }
         virtual bool isAttackingOrSpell() const { return true; }
+        virtual bool isMagic() const { return false; }
         virtual bool isFleeing() const { return false; }
     };
 
@@ -45,6 +46,7 @@ namespace MWMechanics
 
         float getCombatRange(bool& isRanged) const override;
         ESM::RefId getSpell() const override { return mSpellId; }
+        bool isMagic() const override { return true; }
     };
 
     class ActionEnchantedItem : public Action
@@ -58,6 +60,7 @@ namespace MWMechanics
         /// Sets the given item as selected enchanted item in the actor's InventoryStore.
         void prepare(const MWWorld::Ptr& actor) override;
         float getCombatRange(bool& isRanged) const override;
+        bool isMagic() const override { return true; }
 
         /// Since this action has no animation, apply a small cool down for using it
         float getActionCooldown() const override { return 0.75f; }

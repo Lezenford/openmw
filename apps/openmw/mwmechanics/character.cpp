@@ -1267,8 +1267,33 @@ namespace MWMechanics
         mReadyToHit = true;
     }
 
+    void CharacterController::beginSwiftCast()
+    {
+        mSwiftCasting = true;
+        mSwiftCastPreviousWeapon = std::move(mCurrentWeapon);
+        mCurrentWeapon = getWeaponAnimation(ESM::WeaponType::Spell);
+    }
+
+    void CharacterController::endSwiftCast()
+    {
+        mSwiftCasting = false;
+        mCurrentWeapon = std::move(mSwiftCastPreviousWeapon);
+        mSwiftCastPreviousWeapon.clear();
+        // The end of a cast and everything that interrupts it assume that something is equipped
+        if (mWeaponTypeId.empty())
+            mUpperBodyState = UpperBodyState::None;
+    }
+
     bool CharacterController::updateWeaponState()
     {
+        // Requests that can't be fulfilled right now are dropped rather than delayed
+        const bool swiftCastRequested = mPtr.getClass().getCreatureStats(mPtr).isSwiftCastRequested();
+        mPtr.getClass().getCreatureStats(mPtr).setSwiftCastRequested(false);
+
+        // The cast was interrupted, e.g. by a knockdown
+        if (mSwiftCasting && mUpperBodyState != UpperBodyState::Casting)
+            endSwiftCast();
+
         // If the current animation is scripted, we can't do anything here.
         if (isScriptedAnimPlaying())
             return false;
@@ -1363,7 +1388,9 @@ namespace MWMechanics
         // spell expires), we should force actor to the "weapon equipped" state, interrupt attack and update animations.
         // Morrowind does this at the end of the attack (see #4646 and PR 1972).
         // If we decide to cope with the resulting problems, the thrown weapon->H2H case below should be extended.
-        if (isStillWeapon && mWeaponTypeId != weaponTypeId && mUpperBodyState > UpperBodyState::WeaponEquipped)
+        // A swift cast doesn't depend on the weapon, so let it finish first.
+        if (isStillWeapon && mWeaponTypeId != weaponTypeId && mUpperBodyState > UpperBodyState::WeaponEquipped
+            && !mSwiftCasting)
         {
             forcestateupdate = true;
             if (!mCurrentWeapon.empty())
@@ -1506,10 +1533,14 @@ namespace MWMechanics
         float complete = 0.f;
         bool animPlaying = false;
         ESM::WeaponType::Class weapclass = getWeaponType(mWeaponTypeId)->mWeaponClass;
-        if (getAttackingOrSpell())
+        const bool startSwiftCast = swiftCastRequested && readyToPrepareAttack() && weaponTypeId == mWeaponTypeId
+            && (mUpperBodyState == UpperBodyState::None || mUpperBodyState == UpperBodyState::WeaponEquipped);
+        if (startSwiftCast)
+            beginSwiftCast();
+        if (getAttackingOrSpell() || startSwiftCast)
         {
             mResetIdleOnAttackEnd = true;
-            if (mUpperBodyState == UpperBodyState::WeaponEquipped
+            if ((mUpperBodyState == UpperBodyState::WeaponEquipped || startSwiftCast)
                 && (mHitState == CharState_None || mHitState == CharState_Block))
             {
                 mAttackStrength = -1.f;
@@ -1522,7 +1553,7 @@ namespace MWMechanics
                     mCurrentWeapon = chooseRandomAttackAnimation();
                 }
 
-                if (mWeaponTypeId == ESM::WeaponType::Spell)
+                if (mWeaponTypeId == ESM::WeaponType::Spell || startSwiftCast)
                 {
                     // Unset casting flag, otherwise pressing the mouse button down would
                     // continue casting every frame if there is no animation
@@ -1719,6 +1750,14 @@ namespace MWMechanics
             }
         }
 
+        if (startSwiftCast)
+        {
+            if (mUpperBodyState == UpperBodyState::Casting)
+                stats.setRecentSwiftCastTimer(10.f);
+            else // There was nothing to cast
+                endSwiftCast();
+        }
+
         // Random attack and pick/probe animations never have wind up and are played to their end.
         // Other animations must be released when the attack state is unset.
         if (mUpperBodyState == UpperBodyState::AttackWindUp
@@ -1818,7 +1857,7 @@ namespace MWMechanics
             if (mUpperBodyState == UpperBodyState::Equipping || mUpperBodyState == UpperBodyState::AttackEnd
                 || mUpperBodyState == UpperBodyState::Casting)
             {
-                if (ammunition && mWeaponTypeId == ESM::WeaponType::MarksmanCrossbow)
+                if (ammunition && mWeaponTypeId == ESM::WeaponType::MarksmanCrossbow && !mSwiftCasting)
                     mAnimation->attachArrow();
 
                 // Cancel stagger animation at the end of an attack to avoid abrupt transitions
@@ -1849,6 +1888,8 @@ namespace MWMechanics
                 }
 
                 mUpperBodyState = UpperBodyState::WeaponEquipped;
+                if (mSwiftCasting)
+                    endSwiftCast();
             }
             else if (mUpperBodyState == UpperBodyState::Unequipping)
             {
@@ -1860,7 +1901,7 @@ namespace MWMechanics
         }
 
         mAnimation->setPitchFactor(0.f);
-        if (mUpperBodyState > UpperBodyState::WeaponEquipped
+        if (mUpperBodyState > UpperBodyState::WeaponEquipped && !mSwiftCasting
             && (weapclass == ESM::WeaponType::Ranged || weapclass == ESM::WeaponType::Thrown))
         {
             mAnimation->setPitchFactor(1.f);
@@ -1978,6 +2019,9 @@ namespace MWMechanics
         float speed = 0.f;
 
         updateMagicEffects();
+
+        if (cls.isActor())
+            cls.getCreatureStats(mPtr).updateRecentSwiftCastTimer(duration);
 
         bool isPlayer = mPtr == MWMechanics::getPlayer();
         bool isFirstPersonPlayer = isPlayer && MWBase::Environment::get().getWorld()->isFirstPerson();
@@ -2952,7 +2996,7 @@ namespace MWMechanics
 
     bool CharacterController::isReadyToBlock() const
     {
-        return mAnimation && updateCarriedLeftVisible(mWeaponTypeId);
+        return mAnimation && !mSwiftCasting && updateCarriedLeftVisible(mWeaponTypeId);
     }
 
     bool CharacterController::isKnockedDown() const
@@ -3007,6 +3051,8 @@ namespace MWMechanics
         mCastingScriptedSpell = scriptedSpell;
         ActionSpell action = ActionSpell(spellId);
         action.prepare(mPtr);
+        // Scripts expect the magic stance
+        mPtr.getClass().getCreatureStats(mPtr).setDrawState(DrawState::Spell);
     }
 
     void CharacterController::setAIAttackType(std::string_view attackType)
