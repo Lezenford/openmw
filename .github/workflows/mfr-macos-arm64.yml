@@ -15,5 +15,5 @@ jobs:
   MacOS:
     uses: ./.github/workflows/macos.yml
     with:
-      image: nscloud-macos-tahoe-arm64-6x14
+      image: namespace-profile-lezenford-openmw-mac-arm
       build-type: Release
