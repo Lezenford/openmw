@@ -9,6 +9,7 @@
 #include <system_error>
 
 #include <osg/BlendFunc>
+#include <osg/DisplaySettings>
 #include <osg/Geometry>
 #include <osg/Stats>
 #include <osg/Texture2D>
@@ -57,9 +58,7 @@
 
 #include <components/sceneutil/color.hpp>
 #include <components/sceneutil/depth.hpp>
-#ifdef __APPLE__
 #include <components/sceneutil/macosbuffers.hpp>
-#endif
 #include <components/sceneutil/screencapture.hpp>
 #include <components/sceneutil/unrefqueue.hpp>
 #include <components/sceneutil/util.hpp>
@@ -866,13 +865,16 @@ void OMW::Engine::createWindow()
     realizeOperations->add(identifyOp);
     realizeOperations->add(new SceneUtil::GetGLExtensionsOperation());
 
-#ifdef __APPLE__
-    if (std::getenv("OPENMW_DISABLE_MACOS_ACCELERATION") == nullptr)
+    // Test build: OPENMW_BUFFER_LIMIT is the largest buffer uploaded as a whole, in bytes; not set or 0 - usual updates.
+    // Display lists, VBO or VAO are chosen by OSG_VERTEX_BUFFER_HINT.
     {
-        Log(Debug::Info) << "Using macOS vertex buffer acceleration";
-        realizeOperations->add(new SceneUtil::MacOSBuffersOperation());
+        const char* const value = std::getenv("OPENMW_BUFFER_LIMIT");
+        const long limit = value != nullptr ? std::strtol(value, nullptr, 10) : 0;
+        Log(Debug::Info) << "Buffer test: limit " << limit << ", vertex buffer hint "
+                         << osg::DisplaySettings::instance()->getVertexBufferHint();
+        if (limit > 0)
+            realizeOperations->add(new SceneUtil::MacOSBuffersOperation(limit));
     }
-#endif
 
     if (Debug::shouldDebugOpenGL())
         realizeOperations->add(new Debug::EnableGLDebugOperation());

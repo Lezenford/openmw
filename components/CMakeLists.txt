@@ -144,9 +144,7 @@ add_component_dir (sceneutil
     cullsafeboundsvisitor keyframe nodecallback templateref textkeymap userdata glextensions fog texmat material
     )
 
-if (APPLE)
-    list (APPEND COMPONENT_FILES sceneutil/macosbuffers.hpp sceneutil/macosbuffers.cpp)
-endif()
+list (APPEND COMPONENT_FILES sceneutil/macosbuffers.hpp sceneutil/macosbuffers.cpp)
 
 add_component_dir (nif
     base controller data effect extra niffile nifkey nifstream niftypes node parent particle physics property record recordptr texture

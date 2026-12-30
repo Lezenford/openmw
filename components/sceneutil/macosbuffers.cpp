@@ -1,6 +1,5 @@
 #include "macosbuffers.hpp"
 
-#include <osg/DisplaySettings>
 #include <osg/GLExtensions>
 #include <osg/GraphicsContext>
 #include <osg/State>
@@ -26,7 +25,7 @@ namespace SceneUtil
         };
 
         // It is cheaper to rewrite a part of a large buffer than to upload the whole of it
-        constexpr GLsizeiptr sMaxCopySize = 1 << 20;
+        GLsizeiptr sMaxCopySize = 1 << 20;
 
         // The engine has the only context, and all OpenGL calls are made by the thread which owns it
         std::unordered_map<GLuint, Buffer> sBuffers;
@@ -35,6 +34,11 @@ namespace SceneUtil
         GLuint sLastBuffer = 0;
         GLintptr sLastOffset = 0;
 
+        // Tracked instead of asking the driver: glGet* stalls drivers which run in their own thread
+        GLuint sArrayBuffer = 0;
+        GLuint sElementBuffer = 0;
+
+        decltype(osg::GLExtensions::glBindBuffer) sBindBuffer = nullptr;
         decltype(osg::GLExtensions::glBufferData) sBufferData = nullptr;
         decltype(osg::GLExtensions::glBufferSubData) sBufferSubData = nullptr;
         decltype(osg::GLExtensions::glGetBufferSubData) sGetBufferSubData = nullptr;
@@ -42,12 +46,20 @@ namespace SceneUtil
 
         GLuint getBoundBuffer(GLenum target)
         {
-            GLint name = 0;
             if (target == GL_ARRAY_BUFFER_ARB)
-                glGetIntegerv(GL_ARRAY_BUFFER_BINDING_ARB, &name);
+                return sArrayBuffer;
+            if (target == GL_ELEMENT_ARRAY_BUFFER_ARB)
+                return sElementBuffer;
+            return 0;
+        }
+
+        void GL_APIENTRY bindBuffer(GLenum target, GLuint name)
+        {
+            if (target == GL_ARRAY_BUFFER_ARB)
+                sArrayBuffer = name;
             else if (target == GL_ELEMENT_ARRAY_BUFFER_ARB)
-                glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING_ARB, &name);
-            return static_cast<GLuint>(name);
+                sElementBuffer = name;
+            sBindBuffer(target, name);
         }
 
         void GL_APIENTRY bufferData(GLenum target, GLsizeiptr size, const GLvoid* data, GLenum usage)
@@ -114,22 +126,20 @@ namespace SceneUtil
         }
     }
 
-    MacOSBuffersOperation::MacOSBuffersOperation()
+    MacOSBuffersOperation::MacOSBuffersOperation(std::ptrdiff_t limit)
         : GraphicsOperation("MacOSBuffersOperation", false)
     {
-        // The hint is read when the viewer is realized, before the operation runs
-        osg::DisplaySettings& settings = *osg::DisplaySettings::instance();
-        if (settings.getVertexBufferHint() == osg::DisplaySettings::NO_PREFERENCE)
-            settings.setVertexBufferHint(osg::DisplaySettings::VERTEX_BUFFER_OBJECT);
+        sMaxCopySize = limit;
     }
 
     void MacOSBuffersOperation::operator()(osg::GraphicsContext* graphicsContext)
     {
         osg::GLExtensions& extensions = *graphicsContext->getState()->get<osg::GLExtensions>();
-        if (extensions.glBufferData == bufferData || !extensions.glBufferData || !extensions.glBufferSubData
-            || !extensions.glGetBufferSubData || !extensions.glDeleteBuffers)
+        if (extensions.glBufferData == bufferData || !extensions.glBindBuffer || !extensions.glBufferData
+            || !extensions.glBufferSubData || !extensions.glGetBufferSubData || !extensions.glDeleteBuffers)
             return;
 
+        sBindBuffer = std::exchange(extensions.glBindBuffer, bindBuffer);
         sBufferData = std::exchange(extensions.glBufferData, bufferData);
         sBufferSubData = std::exchange(extensions.glBufferSubData, bufferSubData);
         sGetBufferSubData = extensions.glGetBufferSubData;
