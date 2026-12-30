@@ -13,9 +13,9 @@ HERE = Path(__file__).resolve().parent
 HINTS = {'lists': 'NO_PREFERENCE', 'vbo': 'VBO', 'vao': 'VAO'}
 K = 1024
 SERIES = {
-    'smoke': [('lists', 0), ('vbo', 1024 * K)],
-    'main': [(mode, limit) for mode in HINTS for limit in (0, 1024 * K)],
-    'limits': [('vbo', limit) for limit in (0, 64 * K, 256 * K, 512 * K, 1024 * K, 2048 * K, 4096 * K)],
+    'smoke': [('lists', 0), ('vbo', 64 * K)],
+    'main': [(mode, limit) for mode in HINTS for limit in (0, 64 * K)],
+    'limits': [('vbo', limit) for limit in (0, 16 * K, 64 * K, 256 * K, 1024 * K, 4096 * K)],
 }
 WARMUP, MEASURE, LOAD_TIMEOUT = 15, 25, 300
 
