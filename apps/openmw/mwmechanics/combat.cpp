@@ -292,6 +292,10 @@ namespace MWMechanics
         // Apply "On hit" effect of the projectile
         bool appliedEnchantment = applyOnStrikeEnchantment(attacker, victim, projectile, hitPosition, true);
 
+        // Apply "On hit" effect of the launcher. For thrown weapons it is the projectile itself.
+        if (validVictim && weapon != projectile)
+            applyOnStrikeEnchantment(attacker, victim, weapon, hitPosition, true);
+
         if (validVictim)
         {
             applyElementalShields(attacker, victim);
