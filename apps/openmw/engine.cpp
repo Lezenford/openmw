@@ -57,6 +57,9 @@
 
 #include <components/sceneutil/color.hpp>
 #include <components/sceneutil/depth.hpp>
+#ifdef __APPLE__
+#include <components/sceneutil/macosbuffers.hpp>
+#endif
 #include <components/sceneutil/screencapture.hpp>
 #include <components/sceneutil/unrefqueue.hpp>
 #include <components/sceneutil/util.hpp>
@@ -862,6 +865,14 @@ void OMW::Engine::createWindow()
     osg::ref_ptr<IdentifyOpenGLOperation> identifyOp = new IdentifyOpenGLOperation();
     realizeOperations->add(identifyOp);
     realizeOperations->add(new SceneUtil::GetGLExtensionsOperation());
+
+#ifdef __APPLE__
+    if (std::getenv("OPENMW_DISABLE_MACOS_ACCELERATION") == nullptr)
+    {
+        Log(Debug::Info) << "Using macOS vertex buffer acceleration";
+        realizeOperations->add(new SceneUtil::MacOSBuffersOperation());
+    }
+#endif
 
     if (Debug::shouldDebugOpenGL())
         realizeOperations->add(new Debug::EnableGLDebugOperation());
