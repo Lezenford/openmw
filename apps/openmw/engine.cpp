@@ -9,6 +9,7 @@
 #include <system_error>
 
 #include <osg/BlendFunc>
+#include <osg/DisplaySettings>
 #include <osg/Geometry>
 #include <osg/Stats>
 #include <osg/Texture2D>
@@ -57,9 +58,6 @@
 
 #include <components/sceneutil/color.hpp>
 #include <components/sceneutil/depth.hpp>
-#ifdef __APPLE__
-#include <components/sceneutil/macosbuffers.hpp>
-#endif
 #include <components/sceneutil/screencapture.hpp>
 #include <components/sceneutil/unrefqueue.hpp>
 #include <components/sceneutil/util.hpp>
@@ -867,10 +865,13 @@ void OMW::Engine::createWindow()
     realizeOperations->add(new SceneUtil::GetGLExtensionsOperation());
 
 #ifdef __APPLE__
-    if (std::getenv("OPENMW_DISABLE_MACOS_ACCELERATION") == nullptr)
+    // Vertex buffers are faster than display lists on macOS. The hint is read when the viewer is realized.
+    osg::DisplaySettings& displaySettings = *osg::DisplaySettings::instance();
+    if (std::getenv("OPENMW_DISABLE_MACOS_ACCELERATION") == nullptr
+        && displaySettings.getVertexBufferHint() == osg::DisplaySettings::NO_PREFERENCE)
     {
         Log(Debug::Info) << "Using macOS vertex buffer acceleration";
-        realizeOperations->add(new SceneUtil::MacOSBuffersOperation());
+        displaySettings.setVertexBufferHint(osg::DisplaySettings::VERTEX_BUFFER_OBJECT);
     }
 #endif
 
