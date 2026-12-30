@@ -7,6 +7,10 @@ on:
         description: Window Server image
         required: true
         type: string
+      runner:
+        description: Label of an 8 vCPU runner to use instead of the GitHub one
+        default: ""
+        type: string
       msvc:
         description: MSVC version (2022/2026)
         default: "2022"
@@ -25,15 +29,23 @@ jobs:
   Windows:
     name: windows-${{ inputs.image }}
 
-    runs-on: windows-${{ inputs.image }}
+    runs-on: ${{ inputs.runner || format('windows-{0}', inputs.image) }}
 
     env:
       archive: FAILEDTODOWNLOAD
 
     steps:
+    - name: Install Chocolatey
+      if: ${{ inputs.runner != '' }}
+      run: |
+        if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
+          Invoke-RestMethod https://community.chocolatey.org/install.ps1 | Invoke-Expression
+          "$env:ProgramData\chocolatey\bin" >> $env:GITHUB_PATH
+        }
+
     - name: Install NSIS
       if: ${{ inputs.package }}
-      run: choco install nsis
+      run: choco install nsis -y
 
     - uses: actions/checkout@v6
 
@@ -102,7 +114,7 @@ jobs:
         -D CMAKE_TOOLCHAIN_FILE='${{ github.workspace }}/deps/vcpkg-x64-windows-${{ inputs.msvc }}-${{ env.VCPKG_TAG }}/scripts/buildsystems/vcpkg.cmake'
         -D CMAKE_PREFIX_PATH='${{ github.workspace }}/deps/Qt/${{ env.QT_VER }}/msvc2019_64'
         ${{ inputs.package && '-D CMAKE_CXX_FLAGS_RELEASE="/O2 /Ob2 /DNDEBUG /Zi"' || '' }}
-        ${{ inputs.package && '-D "CMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF /INCREMENTAL:NO"' || '' }}
+        ${{ inputs.package && format('-D "CMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF /INCREMENTAL:NO{0}"', inputs.runner != '' && ' /CGTHREADS:8' || '') || '' }}
         -D LuaJit_INCLUDE_DIR='${{ github.workspace }}/deps/vcpkg-x64-windows-${{ inputs.msvc }}-${{ env.VCPKG_TAG }}/installed/x64-windows/include/luajit'
         -D LuaJit_LIBRARY='${{ github.workspace }}/deps/vcpkg-x64-windows-${{ inputs.msvc }}-${{ env.VCPKG_TAG }}/installed/x64-windows/lib/lua51.lib'
         -D BUILD_BENCHMARKS=${{ ! inputs.package }}

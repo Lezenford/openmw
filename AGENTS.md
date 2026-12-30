@@ -34,7 +34,9 @@
 Пакеты собирает GitHub Actions, `.github/workflows/mfr.yml`: только вручную, Run workflow на ветке `mfr` с выбором
 платформы. Пуш сборку не запускает. Кнопка видна, пока `mfr` — основная ветка форка на GitHub.
 Результат — артефакты прогона: файлы для Windows, архив для Linux, два образа dmg.
-Оба dmg собираются на платной машине Namespace с Apple Silicon, поминутно; Windows и Linux — на бесплатных.
+По умолчанию собирается только Linux, на бесплатной машине. Остальное — на платных с поминутной оплатой и только
+по явному выбору: `windows` — BuildPulse, `macos` (оба dmg), `macos-arm64` и `macos-x86_64` — Namespace.
+`windows-free` — запасной вариант на машине GitHub: тот же пакет, но 30–50 минут вместо 14.
 Сценарий опирается на `windows.yml` и `macos.yml` из OpenMW, а задание Linux повторяет `Almalinux_Generic` из
 `.gitlab-ci.yml`; при обновлении OpenMW его сверяют заново.
 
