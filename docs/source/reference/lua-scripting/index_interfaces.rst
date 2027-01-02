@@ -15,6 +15,7 @@ Interfaces
     Controls <interface_controls>
     Crimes <interface_crimes>
     GamepadControls <interface_gamepadcontrols>
+    ItemTooltips <interface_item_tooltips>
     ItemUsage <interface_item_usage>
     MWUI <interface_mwui>
     Projectiles <interface_projectiles>

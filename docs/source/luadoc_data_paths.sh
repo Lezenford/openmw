@@ -12,6 +12,7 @@ paths=(
   scripts/omw/mwui/init.lua
   scripts/omw/settings/player.lua
   scripts/omw/ui.lua
+  scripts/omw/itemtooltips.lua
   scripts/omw/usehandlers.lua
   scripts/omw/skillhandlers.lua
   scripts/omw/crimes.lua

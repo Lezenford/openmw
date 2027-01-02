@@ -21,6 +21,8 @@
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 
+#include "../mwlua/localscripts.hpp"
+
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/spellutil.hpp"
 #include "../mwworld/class.hpp"
@@ -377,6 +379,10 @@ namespace MWGui
             ToolTipInfo info = object.getToolTipInfo(mFocusObject, count);
             if (!image)
                 info.icon.clear();
+            const auto luaText = MWLua::LocalScripts::callPlayerInterface<std::string>(
+                "ItemTooltips", "_getText", MWLua::LObject(mFocusObject));
+            if (luaText && !luaText->empty())
+                info.extra += "\n" + *luaText;
             tooltipSize = createToolTip(info, isOwned);
         }
 
@@ -580,7 +586,7 @@ namespace MWGui
         if (!extra.empty())
         {
             Gui::EditBox* extraWidget = mDynamicToolTipBox->createWidget<Gui::EditBox>("SandText",
-                MyGUI::IntCoord(padding.left, totalSize.height + 12, 300 - padding.left, 300 - totalSize.height),
+                MyGUI::IntCoord(padding.left, totalSize.height + 12, 300 - padding.left * 2, 300 - totalSize.height),
                 MyGUI::Align::Stretch, "ToolTipExtraText");
 
             extraWidget->setEditStatic(true);

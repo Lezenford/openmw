@@ -31,6 +31,9 @@
 -- @field [parent=#interfaces] scripts.omw.ui#scripts.omw.ui UI
 
 ---
+-- @field [parent=#interfaces] scripts.omw.itemtooltips#scripts.omw.itemtooltips ItemTooltips
+
+---
 -- @field [parent=#interfaces] scripts.omw.usehandlers#scripts.omw.usehandlers ItemUsage
 
 ---
