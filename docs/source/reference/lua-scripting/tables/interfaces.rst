@@ -29,6 +29,9 @@
   * - :doc:`GamepadControls </reference/lua-scripting/interface_gamepadcontrols>`
     - |bdg-ctx-player|
     - Allows to alter behavior of the built-in script that handles player gamepad controls.
+  * - :doc:`ItemTooltips </reference/lua-scripting/interface_item_tooltips>`
+    - |bdg-ctx-player|
+    - Allows to add lines to the built-in item tooltips.
   * - :doc:`ItemUsage </reference/lua-scripting/interface_item_usage>`
     - |bdg-ctx-global|
     - Allows to extend or override built-in item usage mechanics.
