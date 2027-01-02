@@ -586,7 +586,7 @@ namespace MWGui
         if (!extra.empty())
         {
             Gui::EditBox* extraWidget = mDynamicToolTipBox->createWidget<Gui::EditBox>("SandText",
-                MyGUI::IntCoord(padding.left, totalSize.height + 12, 300 - padding.left, 300 - totalSize.height),
+                MyGUI::IntCoord(padding.left, totalSize.height + 12, 300 - padding.left * 2, 300 - totalSize.height),
                 MyGUI::Align::Stretch, "ToolTipExtraText");
 
             extraWidget->setEditStatic(true);
